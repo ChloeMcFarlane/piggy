@@ -66,5 +66,26 @@ def transaction_success(request):
         return redirect('transactions-list')
     return render(request, 'tracker/partials/transaction-success.html', {'message': message})
 
+@login_required
 def update_transaction(request, pk):
-    transaction = get_object_or_404(Transaction, pk=pk)
+    transaction = get_object_or_404(Transaction, pk=pk, user=request.user) 
+    if request.method == 'POST':
+        form = TransactionForm(request.POST, instance = transaction)
+        if form.is_valid():
+            transaction = form.save()
+            request.session['success_message'] = "Transaction was updated successfully!"
+            return redirect('transaction-success')
+        else:
+            context = {
+            'form': form,
+            'transaction' : transaction,
+            }
+            response = render(request, 'tracker/partials/update-transaction.html', context)
+            return retarget(response, '#transaction-block')
+
+
+    context = {
+        'form': TransactionForm(instance=transaction),
+        'transaction' : transaction,
+    }
+    return render(request, 'tracker/partials/update-transaction.html', context)

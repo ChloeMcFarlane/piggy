@@ -6,9 +6,6 @@
 
 <link href="{% static 'css/success_error_assets.css' %}" rel="stylesheet">
 
-<!-- WHY DOES THIS KEEP TWEAKING? -->
- <!-- LAST CHANGE MADE 3:53 PM ON TUESDAY -->
-
 <div id="create-form" class="create-wrapper form-wrapper">
 
     <h1 class="header"> Create Transaction </h1>
@@ -16,6 +13,9 @@
     <form method="post"
         action="{% url 'create-transaction'%}"
         hx-swap="innerHTML">
+
+        {% include 'tracker/partials/transaction-form.html' %}
+        
         {% csrf_token %}
 
         {% if form.errors %}
