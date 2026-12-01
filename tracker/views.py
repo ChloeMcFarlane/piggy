@@ -2,6 +2,8 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.urls import reverse
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
+from django.conf import settings
 from django_htmx.http import retarget
 
 from tracker.models import Transaction
@@ -89,3 +91,38 @@ def update_transaction(request, pk):
         'transaction' : transaction,
     }
     return render(request, 'tracker/partials/update-transaction.html', context)
+
+@login_required
+@require_http_methods(["DELETE"])
+def delete_transaction(request, pk):
+    transaction = get_object_or_404(Transaction, pk=pk, user=request.user)
+    transaction.delete()
+    context = {
+        'message': f'Transaction of {transaction.amount} on {transaction.date} was deleted successfully!'
+    }
+    return render(request, 'tracker/partials/transaction-success.html', context)
+
+
+
+
+
+    # if request.method == 'POST':
+    #     form = TransactionForm(request.POST, instance = transaction)
+    #     if form.is_valid():
+    #         transaction = form.save()
+    #         request.session['success_message'] = "Transaction was updated successfully!"
+    #         return redirect('transaction-success')
+    #     else:
+    #         context = {
+    #         'form': form,
+    #         'transaction' : transaction,
+    #         }
+    #         response = render(request, 'tracker/partials/update-transaction.html', context)
+    #         return retarget(response, '#transaction-block')
+
+
+    # context = {
+    #     'form': TransactionForm(instance=transaction),
+    #     'transaction' : transaction,
+    # }
+    # return render(request, 'tracker/partials/update-transaction.html', context)
