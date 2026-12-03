@@ -6,6 +6,8 @@ from django.views.decorators.http import require_http_methods
 from django.conf import settings
 from django_htmx.http import retarget
 
+from tracker.charting import plot_income_expenses_pie_chart, plot_income_expenses_line_chart, plot_income_expenses_bar_chart
+
 from tracker.models import Transaction
 from tracker.filter import TransactionFilter
 from tracker.forms import TransactionForm
@@ -16,7 +18,40 @@ def home(request):
 
 
 def index(request):
-    return render(request, 'tracker/index.html')
+    context = {}
+    if request.user.is_authenticated:
+        transactions = Transaction.objects.filter(user=request.user).select_related('category')
+        
+        total_income = transactions.get_total_income()
+        total_expenses = transactions.get_total_expenses()
+
+        transaction_filter = TransactionFilter(
+            request.GET,
+            queryset = Transaction.objects.filter(user=request.user).select_related('category')
+        )
+
+        # FILTER FOR TIMELINE SELECTION:
+        try:
+            days = int(request.GET.get('days', 7))
+        except ValueError:
+            days = 7
+
+        if days not in [7, 30, 90]:
+            days = 7
+
+        bar_chart = plot_income_expenses_bar_chart(transactions, days=days)
+
+        context = {
+            'recent_transactions' : transactions[:10],
+            'filter': transaction_filter,
+            'total_income' : total_income,
+            'total_expenses' : total_expenses,
+            'net_income' : total_income - total_expenses,
+            'bar_chart': bar_chart,
+            'selected_days': days,
+        }
+
+    return render(request, 'tracker/index.html', context)
 
 
 @login_required
@@ -103,26 +138,3 @@ def delete_transaction(request, pk):
     return render(request, 'tracker/partials/transaction-success.html', context)
 
 
-
-
-
-    # if request.method == 'POST':
-    #     form = TransactionForm(request.POST, instance = transaction)
-    #     if form.is_valid():
-    #         transaction = form.save()
-    #         request.session['success_message'] = "Transaction was updated successfully!"
-    #         return redirect('transaction-success')
-    #     else:
-    #         context = {
-    #         'form': form,
-    #         'transaction' : transaction,
-    #         }
-    #         response = render(request, 'tracker/partials/update-transaction.html', context)
-    #         return retarget(response, '#transaction-block')
-
-
-    # context = {
-    #     'form': TransactionForm(instance=transaction),
-    #     'transaction' : transaction,
-    # }
-    # return render(request, 'tracker/partials/update-transaction.html', context)

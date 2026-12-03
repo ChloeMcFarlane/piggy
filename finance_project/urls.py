@@ -9,4 +9,5 @@ urlpatterns = [
     path('accounts/', include('allauth.urls')),
     path("transactions/create/", views.create_transaction, name='create-transaction'),
     path('transactions/success/', views.transaction_success, name='transaction-success'),
+
 ]

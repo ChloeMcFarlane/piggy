@@ -122,30 +122,6 @@ nav a:hover {
 BUTTON STYLING
  ========================================================================*/
 
-.button-1 {
-    font-size: 1rem;
-    background-color: var(--ink);
-    color: var(--color-base-100);
-    max-width: 20%;
-    text-align: center;
-    border: var(--ink) 2px solid;
-    border-radius: 25px;
-    padding: 16px 10px;
-    margin: 10px 0;
-}
-
-.button-1:hover {
-    background-color: var(--color-base-100);
-    color: var(--ink);
-    transition: color 0.3s cubic-bezier(0.46, -0.01, 0, 1.16);
-    cursor: pointer;
-}
-
-.button-1:active {
-    box-shadow: inset 4px 4px 4px 4px rgba(206, 206, 198, 0.6);
-    transition: box-shadow 0.2s ease-in-out, transform 0.3s ease-in-out;
-}
-
 .add-btn {
     display: inline-flex;
     width: 2.25rem;
@@ -173,6 +149,127 @@ BUTTON STYLING
 .btn-success{
     
 }
+
+/* ========================================================================
+HOME DISPLAY
+ ========================================================================*/
+.opening{
+    font-size: clamp(2.5rem, 2vw, 5rem);
+    font-weight: 600;
+}
+
+ .welcome-text{
+    color: var(--color-base-content);
+    font-size: 2.25rem;
+}
+
+.home-sections{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1.25rem;
+    margin: 2rem auto;
+}
+
+.balance-plot-wrapper{
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    width: 35vw;
+}
+
+.home-container{
+    padding: 1.5rem;
+    border: 2px solid transparent;
+    border-radius: 25px;
+    background-color: var(--color-base-200);
+}
+
+
+#home-balance{
+    background-color: var(--color-base-300);
+    background-color: rgb(125, 187, 234);
+    font-size: 3rem;
+    width: 100%;
+    max-width: 100%;
+
+}
+
+#transactions{
+    background-color: var(--color-base-content);
+}
+
+#transactions header{ 
+    color: var(--color-base-100);
+}
+
+#plot-transactions{
+    background-color: var(--color-accent);
+}
+
+.home-container header{
+    font-size: 1.25rem;
+}
+
+#home-num{
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+    font-weight: 500;
+}
+
+#pie-chart-transactions{
+    background-color: var(--color-base-300);
+}
+
+#line-chart-transactions{
+    background-color: #f8a6c7;
+
+}
+
+header{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.filter-drop{
+    border: 1px solid transparent;
+    border-radius:5.5px;
+}
+
+.dropdown li{
+    text-align: right;
+}
+
+/* ========================================================================
+CHARTS & SECONDARY TRANSACTION DISPLAY
+ ========================================================================*/
+.secondary-home-sections{
+
+}
+
+
+
+/* ========================================================================
+HOME TRANSACTION DISPLAY
+ ========================================================================*/
+
+.recent-transactions-scroll{
+    max-height: 400px;
+    overflow-y: auto;
+
+    padding: 0.25rem 0.5rem 0.25rem 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-primary) transparent;
+}
+
+.recent-transactions-scroll-webkit-scrollbar-thumb {
+    background: var(--color-primary);
+    border-radius: 999px;
+}
+
+
 
 /* ========================================================================
 TRANSACTION DISPLAY
@@ -524,7 +621,7 @@ and everything below overrides only what is unique to the create form.
  ========================================================================*/
 
 .create-wrapper {
-    height: auto;              /* .form-wrapper sets 100%, which only suits the grid sidebar */
+    height: auto;
     overflow: visible;
     margin: auto;
     max-width: 100%;
@@ -538,7 +635,6 @@ and everything below overrides only what is unique to the create form.
         linear-gradient(to left, #0b0b10, #02030f);
 }
 
-/* the ID outranks .form-wrapper:hover, so the hover border is repeated here */
 #create-form:hover,
 #create-form:focus-within {
     border-color: rgba(247, 87, 162, 0.5);

@@ -1,39 +1,132 @@
 {% extends 'tracker/base.html' %}
+{% load widget_tweaks %}
+{% load humanize %}
 
 
 {% block content %}
 
-<h1 class="mt-4 mb-6 text-2xl leading-none tracking-tight md:text-3xl lg:text-4xl">
+<h1 class="opening">
     Your <em>Personal PiggyBank</em>
 </h1>
 
 
 {% if user.is_authenticated %}
 
-    <h2 class="Welcome-text">
+    <h2 class="welcome-text">
         Welcome, {{ user.username }}
     </h2>
-
-    <div class="balance-transactions-wrapper">
-        <section class="home-container" id="balance">
-            <header>Balance</header>
-            <!-- INSERT BALANCE HERE -->
-        </section>
+    <div class="home-sections">
         <section class="home-container" id="transactions">
             <header>Transactions</header>
-
+            <div class="recent-transactions-scroll">
+                {% for transaction in recent_transactions %}
+                <div class="transaction" style="--i: {{ forloop.counter0 }}">
+                    <div class="icon icon-{{ transaction.type }}" aria-hidden="true">
+                        {% if transaction.type == "income" %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                        {% else %}
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="details">
+                        <h3 class="category">{{ transaction.category }}</h3>
+                        <p class="meta">{{ transaction.type|title }} · {{ transaction.date|date:"M j, Y · g:i A" }}</p>
+                    </div>
+        
+                    <div class="amount">
+                        {% if transaction.type == "income" %}+{% else %}−{% endif %}${{ transaction.amount|floatformat:2|intcomma }}
+                    </div>
+                </div>
+                {% empty %}
+                <p> Whoops, nothing here yet, we'll update when a transaction comes our way!</p>
+                {% endfor %}
+            </div>
+    
             <div class="filter-btn">
                 <a href="{% url 'transactions-list' %}" class="font-medium ">
-                    View my transactions
+                    View all transactions
                 </a>
             </div>
         </section>
+        <div class="balance-plot-wrapper">
+            <section class="home-container" id="home-balance">
+                <header>Balance</header>
+                <!-- INSERT BALANCE HERE -->
+                <div id="home-num">
+                    <h3 id="home-curr">$</h3>
+                    <h2>{{ net_income|floatformat:2|intcomma }}</h2>
+                </div>
+            </section>
+            <section class="home-container" id="pie-chart-transactions">
+                <header>Expendature Breakdown </header>
+                <!-- ADD BACK UP / EMPTY FOR IF USER DOES NOT HAVE ANY EXPENSES TO TRACK  -->
+
+
+            </section>
+        </div>
     </div>
 
-    <section class="home-container" id="plot-transactions" >
+    <div class="secondary-home-sections">
+        <section class="home-container" id="line-chart-transactions">
+            <header>Income Vs Expenses 
+                <div class="dropdown dropdown-hover">
+                    <div tabindex="0" role="button" class="filter-drop btn m-1">Type</div>
+                    <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                      <li><a>Entertainment</a></li>
+                      <li><a>Monthly Income</a></li>
+                      <li><a>Repairs</a></li>
+                      <li><a>Utilities</a></li>
+                      <li><a>Transportation</a></li>
+                      <li><a>Subscriptions</a></li>
+                    </ul>
+                  </div>
+            </header>
+            <!-- ADD BACK UP / EMPTY FOR IF USER DOES NOT HAVE ANY EXPENSES TO TRACK  -->
+    
+        </section>
+    
+        <section class="home-container" id="bar-chart-transactions">
+            <header>Expendature Over Time 
+                <div class="dropdown dropdown-hover">
+                    <div tabindex="0" role="button" class="filter-drop btn m-1">Type</div>
+                    <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                        <li>
+                            <a hx-get="{% url 'index' %}?days=7"
+                               hx-target="#bar-chart-transactions"
+                               hx-select="#bar-chart-transactions"
+                               hx-swap="outerHTML">
+                               Last 7 Days
+                            </a>
+                        </li>
+                        <li>
+                            <a hx-get="{% url 'index' %}?days=30"
+                               hx-target="#bar-chart-transactions"
+                               hx-select="#bar-chart-transactions"
+                               hx-swap="outerHTML">
+                               Last 30 Days
+                            </a>
+                        </li>
+                        <li>
+                            <a hx-get="{% url 'index' %}?days=90"
+                               hx-target="#bar-chart-transactions"
+                               hx-select="#bar-chart-transactions"
+                               hx-swap="outerHTML">
+                               Last 90 Days
+                            </a>
+                        </li>
+                    </ul>
+                  </div>
+            </header>
+            <div class="chart-wrapper">
+                {{ bar_chart|safe }}
+            </div>
+            <!-- ADD BACK UP / EMPTY FOR IF USER DOES NOT HAVE ANY EXPENSES TO TRACK  -->
+    
+        </section>
+    
 
-    </section>
-
+    </div>
 
 
 
