@@ -8,7 +8,7 @@ from django_htmx.http import retarget
 
 from tracker.charting import plot_income_expenses_pie_chart, plot_income_expenses_line_chart, plot_income_expenses_bar_chart
 
-from tracker.models import Transaction
+from tracker.models import Transaction, Category
 from tracker.filter import TransactionFilter
 from tracker.forms import TransactionForm
 
@@ -39,16 +39,29 @@ def index(request):
         if days not in [7, 30, 90]:
             days = 7
 
+        
+        # bar chart
         bar_chart = plot_income_expenses_bar_chart(transactions, days=days)
+        
+        # line chart
+        selected_category = request.GET.get('category', 'all')
+        line_chart = plot_income_expenses_line_chart(transactions, category=selected_category)
+
+        # pie chart
+        pie_chart = plot_income_expense_pie_chart(transactions)
 
         context = {
-            'recent_transactions' : transactions[:10],
+            'recent_transactions': transactions[:10],
             'filter': transaction_filter,
-            'total_income' : total_income,
-            'total_expenses' : total_expenses,
-            'net_income' : total_income - total_expenses,
+            'total_income': total_income,
+            'total_expenses': total_expenses,
+            'net_income': total_income - total_expenses,
             'bar_chart': bar_chart,
             'selected_days': days,
+            'line_chart': line_chart,
+            'selected_category': selected_category,
+            'categories': Category.objects.all(),
+            'pie_chart' : pie_chart,
         }
 
     return render(request, 'tracker/index.html', context)

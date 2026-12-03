@@ -2,6 +2,17 @@
 {% load widget_tweaks %}
 {% load humanize %}
 
+{% block extra_head %}
+<script>
+    document.addEventListener("htmx:afterSwap", function (event) {
+        event.target.querySelectorAll("script").forEach(function (oldScript) {
+            const newScript = document.createElement("script");
+            newScript.textContent = oldScript.textContent;
+            oldScript.replaceWith(newScript);
+        });
+    });
+</script>
+{% endblock %}
 
 {% block content %}
 
@@ -60,9 +71,13 @@
             </section>
             <section class="home-container" id="pie-chart-transactions">
                 <header>Expendature Breakdown </header>
-                <!-- ADD BACK UP / EMPTY FOR IF USER DOES NOT HAVE ANY EXPENSES TO TRACK  -->
-
-
+                {% if pie_chart %}
+                    <div class="chart-wrapper">
+                        {{ pie_chart|safe }}
+                    </div>
+                {% else %}
+                    <p>No expenses tracked yet—add one to see your breakdown!</p>
+                {% endif %}
             </section>
         </div>
     </div>
@@ -70,27 +85,42 @@
     <div class="secondary-home-sections">
         <section class="home-container" id="line-chart-transactions">
             <header>Income Vs Expenses 
-                <div class="dropdown dropdown-hover">
-                    <div tabindex="0" role="button" class="filter-drop btn m-1">Type</div>
-                    <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                      <li><a>Entertainment</a></li>
-                      <li><a>Monthly Income</a></li>
-                      <li><a>Repairs</a></li>
-                      <li><a>Utilities</a></li>
-                      <li><a>Transportation</a></li>
-                      <li><a>Subscriptions</a></li>
+                <details class="dropdown dropdown-end">
+                    <summary class="filter-drop btn list-none">
+                        {% if selected_category == 'all' or not selected_category %}All Types{% else %}{{ selected_category }}{% endif %}
+                    </summary>
+                    <ul class="dropdown-content menu bg-base-100 rounded-box z-50 w-52 p-2 shadow-sm">
+                        <li>
+                            <a hx-get="{% url 'index' %}?category=all"
+                            hx-target="#line-chart-transactions"
+                            hx-select="#line-chart-transactions"
+                            hx-swap="outerHTML">
+                            All Types
+                            </a>
+                        </li>
+                        {% for cat in categories %}
+                       <li>
+                            <a hx-get="{% url 'index' %}?category={{ cat.name|urlencode }}"
+                            hx-target="#line-chart-transactions"
+                            hx-select="#line-chart-transactions"
+                            hx-swap="outerHTML">
+                            {{ cat.name }}
+                            </a>
+                       </li>
+                       {% endfor %}
                     </ul>
-                  </div>
+                </details>
             </header>
-            <!-- ADD BACK UP / EMPTY FOR IF USER DOES NOT HAVE ANY EXPENSES TO TRACK  -->
-    
+            <div class="chart-wrapper">
+                {{ line_chart|safe }}
+            </div>
         </section>
     
         <section class="home-container" id="bar-chart-transactions">
             <header>Expendature Over Time 
-                <div class="dropdown dropdown-hover">
-                    <div tabindex="0" role="button" class="filter-drop btn m-1">Type</div>
-                    <ul tabindex="-1" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="filter-drop btn">Last {{ selected_days }} Days</div>
+                    <ul tabindex="0" class="dropdown-content menu rounded-box z-50 w-52 p-2 shadow-sm">
                         <li>
                             <a hx-get="{% url 'index' %}?days=7"
                                hx-target="#bar-chart-transactions"
@@ -116,7 +146,7 @@
                             </a>
                         </li>
                     </ul>
-                  </div>
+                </div>
             </header>
             <div class="chart-wrapper">
                 {{ bar_chart|safe }}

@@ -187,8 +187,8 @@ HOME DISPLAY
 
 
 #home-balance{
-    background-color: var(--color-base-300);
-    background-color: rgb(125, 187, 234);
+    color: #02030f;
+    background-color: var(--color-accent);
     font-size: 3rem;
     width: 100%;
     max-width: 100%;
@@ -242,11 +242,123 @@ header{
     text-align: right;
 }
 
+details.dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+details.dropdown .dropdown-content {
+    margin-top: 0.5rem;
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+    transform-origin: top right;
+    transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+details.dropdown[open] .dropdown-content {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+.dropdown li,
+.dropdown li a {
+    text-align: left;
+    justify-content: flex-start;
+}
+
 /* ========================================================================
 CHARTS & SECONDARY TRANSACTION DISPLAY
  ========================================================================*/
 .secondary-home-sections{
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
 
+}
+
+/* LINE CHART STYLING */
+
+#line-chart-transactions header,
+#bar-chart-transactions header {
+    position: relative;
+    z-index: 30;
+}
+
+#line-chart-transactions .chart-wrapper,
+#bar-chart-transactions .chart-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+details.dropdown summary::-webkit-details-marker {
+    display: none;
+}
+
+@keyframes dropdown-roll {
+    from {
+        opacity: 0;
+        transform: translateY(-10px) scaleY(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scaleY(1);
+    }
+}
+
+details.dropdown[open] .dropdown-content {
+    margin-top: 0.5rem;
+    transform-origin: top right;
+    animation: dropdown-roll 0.25s var(--ease-out) forwards;
+}
+
+#line-chart-transactions .dropdown-content li,
+#line-chart-transactions .dropdown-content li a {
+    display: flex;
+    justify-content: flex-end;
+    text-align: right;
+    width: 100%;
+}
+
+/* BAR CHART STYLING */
+
+#bar-chart-transactions{
+    background-color: var(--color-accent-content);
+    color: var(--color-base-100);
+
+}
+
+#bar-chart-transactions .filter-drop {
+    background-color: #16161d;
+    color: var(--color-base-100);
+    border: 4px solid #3d3dc3;
+    box-shadow: 0 12px 28px -8px #3d3dc3;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s var(--ease-out);
+}
+
+#bar-chart-transactions .filter-drop:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 16px -4px var(--pink-glow);
+}
+
+#bar-chart-transactions .dropdown-content {
+    color: var(--color-base-100);
+    border: 1px solid transparent;
+    border-radius: 10px;
+}
+
+#bar-chart-transactions .dropdown-content li a {
+    color: var(--color-base-100);
+    border-radius: 0.65rem;
+    transition: background-color 0.2s ease,
+                color 0.2s ease,
+                transform 0.25s var(--ease-out),
+                box-shadow 0.25s ease;
+}
+
+#bar-chart-transactions .dropdown-content li a:hover {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    color: var(--color-primary-content);
+    font-weight: 600;
+    transform: translateX(4px) scale(1.02);
+    box-shadow: 0 6px 18px -6px var(--pink-glow);
 }
 
 
