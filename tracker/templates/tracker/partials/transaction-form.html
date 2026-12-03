@@ -36,11 +36,9 @@
     </fieldset>
 </div>
 
-<button class="filter-btn" type="submit">Save</button>
+<button class="filter-btn" type="submit">{{ submit_label|default:"Save" }}</button>
 
-<button id="cancel-btn" class="filter-btn" 
-    hx-get="{% url 'transactions-list' %}" 
-    hx-target="#transaction-block"
-    hx-push-url="/transactions">
+<button id="cancel-btn" class="filter-btn" type="button"
+    onclick="window.location.href='{% url 'transactions-list' %}'">
     Cancel
 </button>

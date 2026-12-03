@@ -187,11 +187,14 @@ HOME DISPLAY
 
 
 #home-balance{
-    color: #02030f;
+    color: var(--color-accent-content);
     background-color: var(--color-accent);
     font-size: 3rem;
     width: 100%;
     max-width: 100%;
+    box-shadow:
+        inset 10px 3px 30px rgba(0, 10, 3, 0.32),
+        inset 0 -4px 100px rgba(45, 365, 690, 0.35)
 
 }
 
@@ -264,6 +267,18 @@ details.dropdown[open] .dropdown-content {
     justify-content: flex-start;
 }
 
+details.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+details.dropdown .dropdown-content {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 50;
+}
+
 /* ========================================================================
 CHARTS & SECONDARY TRANSACTION DISPLAY
  ========================================================================*/
@@ -307,6 +322,9 @@ details.dropdown[open] .dropdown-content {
     margin-top: 0.5rem;
     transform-origin: top right;
     animation: dropdown-roll 0.25s var(--ease-out) forwards;
+    background-color: var(--color-base-50);
+    border: 1px solid transparent ;
+    border-radius: 10px;
 }
 
 #line-chart-transactions .dropdown-content li,
@@ -359,6 +377,25 @@ details.dropdown[open] .dropdown-content {
     font-weight: 600;
     transform: translateX(4px) scale(1.02);
     box-shadow: 0 6px 18px -6px var(--pink-glow);
+}
+
+/* PIE CHART STYLING */
+
+#pie-chart-transactions {
+    background-color: var(--color-base-300);
+    padding: 1rem 1.25rem 0.75rem;
+    box-shadow:
+        inset 0 7px 40px rgba(1, 3, 15, 0.12),
+        inset 0 -4px 10px rgba(45, 265, 600, 0.15);
+}
+
+#pie-chart-transactions header {
+    margin-bottom: 0.25rem;
+}
+
+#pie-chart-transactions .chart-wrapper {
+    width: 100%;
+    margin-top: -0.25rem;
 }
 
 
@@ -464,7 +501,7 @@ TRANSACTION DISPLAY
 }
 
 .icon-income {
-    background-color: var(--color-income-accent);   /* light mint */
+    background-color: var(--color-income-accent);
     color: var(--ink);
     --dir: -1;
     --ring: rgba(134, 239, 208, 0.55);
@@ -472,7 +509,7 @@ TRANSACTION DISPLAY
 }
 
 .icon-expense {
-    background-color: var(--color-error-accent);    /* bright pink */
+    background-color: var(--color-error-accent);
     color: var(--ink);
     --dir: 1;
     --ring: rgba(246, 99, 165, 0.35);
@@ -913,12 +950,28 @@ CHIPS STYLING (shared by the filter and create forms)
     text-decoration: underline;
 }
 
+
 /* ========================================================================
 RESPONSIVENESS
  ========================================================================*/
+ @media (max-width: 828px) {
+    .home-sections{
+        display: flex;
+        flex-direction: column;
+        gap:0.45rem;
+    }
+
+    .balance-plot-wrapper{
+        width: 100%;
+        max-width: 100%;
+    }
+ }
+
+
 
 @media (max-width: 768px) {
     .fin-wrapper { grid-template-columns: 1fr; height: auto; }
+
 }
 
 @media (max-width: 520px) {

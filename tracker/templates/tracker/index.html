@@ -86,28 +86,32 @@
         <section class="home-container" id="line-chart-transactions">
             <header>Income Vs Expenses 
                 <details class="dropdown dropdown-end">
-                    <summary class="filter-drop btn list-none">
-                        {% if selected_category == 'all' or not selected_category %}All Types{% else %}{{ selected_category }}{% endif %}
-                    </summary>
+                    <summary class="filter-drop btn list-none">Last {{ line_days }} Days</summary>
                     <ul class="dropdown-content menu bg-base-100 rounded-box z-50 w-52 p-2 shadow-sm">
                         <li>
-                            <a hx-get="{% url 'index' %}?category=all"
-                            hx-target="#line-chart-transactions"
-                            hx-select="#line-chart-transactions"
-                            hx-swap="outerHTML">
-                            All Types
+                            <a hx-get="{% url 'index' %}?line_days=7"
+                               hx-target="#line-chart-transactions"
+                               hx-select="#line-chart-transactions"
+                               hx-swap="outerHTML">
+                               Last 7 Days
                             </a>
                         </li>
-                        {% for cat in categories %}
-                       <li>
-                            <a hx-get="{% url 'index' %}?category={{ cat.name|urlencode }}"
-                            hx-target="#line-chart-transactions"
-                            hx-select="#line-chart-transactions"
-                            hx-swap="outerHTML">
-                            {{ cat.name }}
+                        <li>
+                            <a hx-get="{% url 'index' %}?line_days=30"
+                               hx-target="#line-chart-transactions"
+                               hx-select="#line-chart-transactions"
+                               hx-swap="outerHTML">
+                               Last 30 Days
                             </a>
-                       </li>
-                       {% endfor %}
+                        </li>
+                        <li>
+                            <a hx-get="{% url 'index' %}?line_days=90"
+                               hx-target="#line-chart-transactions"
+                               hx-select="#line-chart-transactions"
+                               hx-swap="outerHTML">
+                               Last 90 Days
+                            </a>
+                        </li>
                     </ul>
                 </details>
             </header>

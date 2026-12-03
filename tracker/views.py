@@ -30,7 +30,7 @@ def index(request):
             queryset = Transaction.objects.filter(user=request.user).select_related('category')
         )
 
-        # FILTER FOR TIMELINE SELECTION:
+        # FILTER FOR BAR CHART TIMELINE SELECTION:
         try:
             days = int(request.GET.get('days', 7))
         except ValueError:
@@ -39,16 +39,25 @@ def index(request):
         if days not in [7, 30, 90]:
             days = 7
 
+        # FILTER FOR LINE CHART TIMELINE SELECTION:
+        try:
+            line_days = int(request.GET.get('line_days', 7))
+        except ValueError:
+            line_days = 7
+
+        if line_days not in [7, 30, 90]:
+            line_days = 7
+
         
         # bar chart
         bar_chart = plot_income_expenses_bar_chart(transactions, days=days)
         
         # line chart
         selected_category = request.GET.get('category', 'all')
-        line_chart = plot_income_expenses_line_chart(transactions, category=selected_category)
-
+        line_chart = plot_income_expenses_line_chart(transactions, days=line_days)
+        
         # pie chart
-        pie_chart = plot_income_expense_pie_chart(transactions)
+        pie_chart = plot_income_expenses_pie_chart(transactions)
 
         context = {
             'recent_transactions': transactions[:10],
