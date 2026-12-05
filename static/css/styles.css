@@ -122,13 +122,23 @@ nav a:hover {
 BUTTON STYLING
  ========================================================================*/
 
+ .hero{
+    justify-content: space-between;
+ }
+
+.add-interactions{
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
 .add-btn {
     display: inline-flex;
     width: 2.25rem;
     height: 2.25rem;
     margin: 0 0 1.25rem 2rem;
     flex-shrink: 0;
-    color: var(--ink);            /* the plus + outline */
+    color: var(--ink);
     transition: transform 0.3s var(--ease-out), filter 0.3s ease;
 }
 
@@ -140,6 +150,7 @@ BUTTON STYLING
 
 .add-btn:hover {
     transform: scale(1.1);
+    cursor: pointer;
 }
 
 .add-btn:active {
@@ -147,17 +158,16 @@ BUTTON STYLING
 }
 
 .import-export{
-    display: flex;
+    display: inline-flex;
     flex-direction: row;
     justify-content: end;
-    /* justify-content: space-between; */
     gap:.25vw;
 }
 
 #download-btn{
     display: inline-flex;
     padding: 0.25rem;
-    margin: auto;
+    margin: auto 0.5vw 1.23rem;
     flex-shrink: 0;
     color: var(--ink);            /* the plus + outline */
     transition: transform 0.3s var(--ease-out), filter 0.3s ease;
@@ -168,9 +178,23 @@ BUTTON STYLING
     color: var(--color-base-200);
     gap: 0.35rem;
 
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+
 }
 
 #download-btn:hover {
+    cursor: pointer;
+
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(243, 46, 226, 0.27);
+}
+
+#download-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+
 
 }
 
@@ -988,6 +1012,22 @@ RESPONSIVENESS
     .balance-plot-wrapper{
         width: 100%;
         max-width: 100%;
+    }
+
+    .hero{
+        display: flex-inline;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .add-interactions{
+        margin-top: 1rem;
+        align-items:flex-start;
+    }
+
+    .add-btn{
+        margin: 0;
+
     }
  }
 
