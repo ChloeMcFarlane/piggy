@@ -132,7 +132,7 @@ BUTTON STYLING
     transition: transform 0.3s var(--ease-out), filter 0.3s ease;
 }
 
-.add-btn svg {
+.add-btn svg{
     width: 100%;
     height: 100%;
     fill: var(--color-secondary);
@@ -146,8 +146,32 @@ BUTTON STYLING
     transform: scale(0.95);
 }
 
-.btn-success{
-    
+.import-export{
+    display: flex;
+    flex-direction: row;
+    justify-content: end;
+    /* justify-content: space-between; */
+    gap:.25vw;
+}
+
+#download-btn{
+    display: inline-flex;
+    padding: 0.25rem;
+    margin: auto;
+    flex-shrink: 0;
+    color: var(--ink);            /* the plus + outline */
+    transition: transform 0.3s var(--ease-out), filter 0.3s ease;
+
+    background-color: var(--color-accent-content);
+    border: solid 2px var(--color-accent-content);
+    border-radius: 5px;
+    color: var(--color-base-200);
+    gap: 0.35rem;
+
+}
+
+#download-btn:hover {
+
 }
 
 /* ========================================================================
