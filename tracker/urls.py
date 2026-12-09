@@ -12,4 +12,7 @@ urlpatterns = [
 
     path("transactions/<int:pk>/update/", views.update_transaction, name='update-transaction'),
     path("transactions/<int:pk>/delete/", views.delete_transaction, name='delete-transaction'),
+
+    path("transaction/export", views.export, name='export'),
+    path("transaction/import", views.import_data, name='import'),
 ]

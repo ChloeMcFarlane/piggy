@@ -1,0 +1,54 @@
+{% load static %}
+
+<link href="{% static 'css/success_error_assets.css' %}" rel='stylesheet'>
+
+<div id="create-form" class="create-wrapper form-wrapper">
+
+    <h1 class="header">Import Transactions</h1>
+
+    {% if error %}
+    <div class="form-errors"><p>{{ error }}</p></div>
+    {% endif %}
+
+    {% if errors %}
+    <div class="form-errors">
+        {% for err in errors %}<p>{{ err }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post"
+        action="{% url 'import' %}"
+        enctype="multipart/form-data"
+        hx-encoding="multipart/form-data"
+        hx-post="{% url 'import' %}"
+        hx-target="#transaction-block"
+        hx-swap="innerHTML">
+        {% csrf_token %}
+
+        <div class="form-control">
+            <label class="label" for="id_file">Select CSV File</label>
+            <input type="file" name="file" id="id_file" accept=".csv" class="input" required>
+        </div>
+
+        <div class="form-control" style="margin-top: 0.75rem;">
+            <label class="cursor-pointer flex items-center gap-2">
+                <input type="checkbox" name="positive_is_expense">
+                <span>Bank CSV: Positive amounts are expenses (credit card statements)</span>
+            </label>
+        </div>
+
+        <div class="form-control" style="margin-top: 0.5rem; margin-bottom: 1rem;">
+            <label class="cursor-pointer flex items-center gap-2">
+                <input type="checkbox" name="skip_transfers" checked>
+                <span>Bank CSV: Skip credit card payments &amp; internal transfers</span>
+            </label>
+        </div>
+
+        <button class="filter-btn" type="submit">Upload</button>
+
+        <button id="cancel-btn" class="filter-btn" type="button"
+            onclick="window.location.href='{% url 'transactions-list' %}'">
+            Cancel
+        </button>
+    </form>
+</div>

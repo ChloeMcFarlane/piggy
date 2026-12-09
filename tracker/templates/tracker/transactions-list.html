@@ -12,6 +12,7 @@
 
     <div class="add-interactions">
         <a 
+        href="{% url 'create-transaction' %}"
         hx-get="{% url 'create-transaction' %}"
         hx-push-url="true"
         hx-target="#transaction-block"
@@ -25,16 +26,26 @@
         </a>
 
         <div class="import-export">
-            <a class="cursor-pointer" id="download-btn">
-                <span class="download-btn material-symbols-outlined">
+            <a href="{% url 'export' %}"
+                class="cursor-pointer"
+                id="download-btn"
+                hx-get="{% url 'export' %}"
+                hx-include="#filter-form">
+                    <span class="download-btn material-symbols-outlined">
                         download
-                </span>
-                Download CSV
+                    </span>
+                    Download CSV
             </a>
         
-            <a class="cursor-pointer" id="download-btn">
-                <span class="download-btn material-symbols-outlined">
-                        download
+            <a href="{% url 'import' %}"
+                hx-get="{% url 'import' %}"
+                hx-push-url="true"
+                hx-target="#transaction-block"
+                hx-select="#create-form"
+                class="cursor-pointer" 
+                id="upload-btn">
+                <span class="material-symbols-outlined">
+                    upload_file
                 </span>
                 Upload CSV
             </a>

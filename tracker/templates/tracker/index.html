@@ -24,7 +24,7 @@
 {% if user.is_authenticated %}
 
     <h2 class="welcome-text">
-        Welcome, {{ user.username }}
+        {{ greeting }}, {{ user.first_name|default:user.username }}
     </h2>
     <div class="home-sections">
         <section class="home-container" id="transactions">
@@ -171,9 +171,11 @@
 
 {% else %}
 
+    <p>
+        <a href="{% url 'account_login' %}">Log in</a> or
+        <a href="{% url 'account_signup' %}">sign up</a> to start tracking your money.
+    </p>
+
 {% endif %}
-
-
-<p>{% lorem %}</p>
 
 {% endblock content %}

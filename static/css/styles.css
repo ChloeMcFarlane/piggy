@@ -41,11 +41,17 @@ body {
     font-family: "Prompt", sans-serif;
     margin-left: 2rem;
     margin-right: 2rem;
+/* 
+    cursor: url('/static/images/my-mouse-cursor-00.cur') 16 16, auto; */
 }
 
 body p {
     color: var(--color-base-content);
 }
+/* 
+a, button, label, select, summary, [role="button"], .cursor-pointer {
+    cursor: url('/static/images/my-mouse-cursor-00.cur') 16 16, pointer;
+} */
 
 h1, h2, h3, h4, h5, h6 {
     font-family: "Prompt", sans-serif;
@@ -164,7 +170,7 @@ BUTTON STYLING
     gap:.25vw;
 }
 
-#download-btn{
+#download-btn, #upload-btn{
     display: inline-flex;
     padding: 0.25rem;
     margin: auto 0.5vw 1.23rem;
@@ -184,17 +190,16 @@ BUTTON STYLING
 
 }
 
-#download-btn:hover {
+#download-btn:hover, #upload-btn:hover {
     cursor: pointer;
 
     transform: translateY(-3px);
     box-shadow: 0 12px 24px rgba(243, 46, 226, 0.27);
 }
 
-#download-btn:active {
+#download-btn:active, #upload-btn:active{
     transform: translateY(0);
     box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
-
 
 }
 

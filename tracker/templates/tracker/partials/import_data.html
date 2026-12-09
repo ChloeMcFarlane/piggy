@@ -1,0 +1,47 @@
+{% extends 'tracker/base.html' %}
+
+{% block content %}
+    {% include 'tracker/partials/import_data_form.html' %}
+{% endblock %}
+
+{% block content %}
+
+<link href="{% static 'css/success_error_assets.css' %}" rel="stylesheet">
+
+<div id="create-form" class="create-wrapper form-wrapper">
+
+    <h1 class="header">Import Transactions</h1>
+
+    {% if error %}
+    <div class="form-errors"><p>{{ error }}</p></div>
+    {% endif %}
+
+    {% if errors %}
+    <div class="form-errors">
+        {% for err in errors %}<p>{{ err }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post"
+        action="{% url 'import' %}"
+        enctype="multipart/form-data"
+        hx-encoding="multipart/form-data"
+        hx-post="{% url 'import' %}"
+        hx-target="#transaction-block"
+        hx-swap="innerHTML">
+        {% csrf_token %}
+
+        <div class="form-control">
+            <label class="label" for="id_file">Select CSV File</label>
+            <input type="file" name="file" id="id_file" accept=".csv" class="input" required>
+        </div>
+
+        <button class="filter-btn" type="submit">Upload</button>
+
+        <button id="cancel-btn" class="filter-btn" type="button"
+            onclick="window.location.href='{% url 'transactions-list' %}'">
+            Cancel
+        </button>
+    </form>
+</div>
+{% endblock %}
