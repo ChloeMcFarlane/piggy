@@ -43,6 +43,7 @@ class TransactionResource(resources.ModelResource):
         clean_model_instances = True
         fields = (
             'amount',
+            'title',
             'type',
             'date',
             'category',

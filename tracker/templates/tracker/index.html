@@ -41,8 +41,8 @@
                     </div>
                     
                     <div class="details">
-                        <h3 class="category">{{ transaction.category }}</h3>
-                        <p class="meta">{{ transaction.type|title }} · {{ transaction.date|date:"M j, Y · g:i A" }}</p>
+                        <h3 class="category">{{ transaction.title|default:transaction.category }}</h3>
+                        <p class="meta">{{ transaction.category }} · {{ transaction.type|title }} · {{ transaction.date|date:"M j, Y · g:i A" }}</p>
                     </div>
         
                     <div class="amount">
@@ -70,7 +70,7 @@
                 </div>
             </section>
             <section class="home-container" id="pie-chart-transactions">
-                <header>Expendature Breakdown </header>
+                <header>Expenditure Breakdown </header>
                 {% if pie_chart %}
                     <div class="chart-wrapper">
                         {{ pie_chart|safe }}
@@ -121,7 +121,7 @@
         </section>
     
         <section class="home-container" id="bar-chart-transactions">
-            <header>Expendature Over Time 
+            <header>Expenditure Over Time 
                 <div class="dropdown dropdown-end">
                     <div tabindex="0" role="button" class="filter-drop btn">Last {{ selected_days }} Days</div>
                     <ul tabindex="0" class="dropdown-content menu rounded-box z-50 w-52 p-2 shadow-sm">

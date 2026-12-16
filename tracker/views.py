@@ -238,14 +238,23 @@ def import_data(request):
             return render(request, template, {'error': 'Please choose a CSV file.'})
 
         text = decode_csv_bytes(file.read())
-        dataset = Dataset()
+        pending_rows = []
         extra_note = ''
 
         if _is_standard_export(text):
+            dataset = Dataset()
             dataset.load(text, format='csv')
-            dataset.headers = [str(h).strip().lower() for h in (dataset.headers or [])]
+            headers = [str(h).strip().lower() for h in (dataset.headers or [])]
             if len(dataset) == 0:
                 return render(request, template, {'error': 'The file has a header row but no transactions.'})
+            for row in dataset.dict:
+                pending_rows.append({
+                    'date': str(row.get('date', '')).split(' ')[0],
+                    'title': str(row.get('title', '')).strip(),
+                    'amount': str(row.get('amount', '0')).replace('$', '').replace(',', '').strip(),
+                    'type': str(row.get('type', 'expense')).strip().lower(),
+                    'category': str(row.get('category', 'Other')).strip(),
+                })
         else:
             positive_is_expense = request.POST.get('positive_is_expense') == 'on'
             skip_transfers = request.POST.get('skip_transfers', 'on') == 'on'
@@ -260,18 +269,14 @@ def import_data(request):
             if not parsed.rows:
                 return render(request, template, {'error': 'No valid transactions were found in that file.'})
 
-            # Ensure every guessed category exists so CategoryNameWidget finds it
-            for cat_name in {r.category for r in parsed.rows}:
-                Category.objects.get_or_create(name=cat_name)
-
-            dataset.headers = ['amount', 'type', 'date', 'category']
             for r in parsed.rows:
-                dataset.append([
-                    str(r.amount),
-                    r.type,
-                    r.date.strftime('%Y-%m-%d 00:00:00'),
-                    r.category,
-                ])
+                pending_rows.append({
+                    'date': r.date.strftime('%Y-%m-%d'),
+                    'title': r.description,
+                    'amount': str(r.amount),
+                    'type': r.type,
+                    'category': r.category,
+                })
 
             notes = []
             if parsed.transfers:
@@ -280,26 +285,72 @@ def import_data(request):
             if notes:
                 extra_note = " (" + " ".join(notes) + ")"
 
-        resource = TransactionResource()
-        result = resource.import_data(dataset, dry_run=True, user=request.user)
+        # Ensure all proposed categories exist so dropdowns pre-select cleanly
+        for row in pending_rows:
+            if row['category']:
+                Category.objects.get_or_create(name=row['category'])
 
-        if not result.has_errors() and not result.invalid_rows:
-            resource.import_data(dataset, dry_run=False, user=request.user)
-            request.session['success_message'] = f"{len(dataset)} transactions were imported successfully!{extra_note}"
-            if request.htmx:
-                response = HttpResponse()
-                response['HX-Redirect'] = reverse('transaction-success')
-                return response
-            return redirect('transaction-success')
+        request.session['pending_import'] = pending_rows
+        request.session['pending_import_note'] = extra_note
 
-        errors = [
-            f"Row {i}: {err.error}"
-            for i, row in enumerate(result, start=1)
-            for err in row.errors
-        ] + [
-            f"Row {row.number}: {row.error}"
-            for row in result.invalid_rows
-        ]
-        return render(request, template, {'errors': errors})
+        review_template = (
+            'tracker/partials/import_review_form.html'
+            if request.htmx
+            else 'tracker/partials/import_review.html'
+        )
+        return render(request, review_template, {
+            'rows': pending_rows,
+            'categories': Category.objects.all().order_by('name'),
+            'extra_note': extra_note,
+        })
 
     return render(request, template)
+
+
+@login_required
+@require_http_methods(["POST"])
+def confirm_import(request):
+    pending_rows = request.session.pop('pending_import', None)
+    extra_note = request.session.pop('pending_import_note', '')
+
+    if not pending_rows:
+        return redirect('transactions-list')
+
+    categories_by_name = {c.name.lower(): c for c in Category.objects.all()}
+    default_category, _ = Category.objects.get_or_create(name='Other')
+
+    to_create = []
+    for idx, original in enumerate(pending_rows):
+        if request.POST.get(f'skip_{idx}') == 'on':
+            continue
+
+        title = request.POST.get(f'title_{idx}', original['title']).strip()[:255]
+        tx_type = request.POST.get(f'type_{idx}', original['type'])
+        if tx_type not in ('income', 'expense'):
+            tx_type = 'expense'
+
+        cat_name = request.POST.get(f'category_{idx}', original['category']).strip()
+        category = categories_by_name.get(cat_name.lower())
+        if category is None:
+            category, _ = Category.objects.get_or_create(name=cat_name or 'Other')
+            categories_by_name[category.name.lower()] = category
+
+        to_create.append(Transaction(
+            user=request.user,
+            date=f"{original['date']} 00:00:00",
+            title=title,
+            amount=original['amount'],
+            type=tx_type,
+            category=category or default_category,
+        ))
+
+    Transaction.objects.bulk_create(to_create)
+    request.session['success_message'] = (
+        f"{len(to_create)} transactions were imported successfully!{extra_note}"
+    )
+
+    if request.htmx:
+        response = HttpResponse()
+        response['HX-Redirect'] = reverse('transaction-success')
+        return response
+    return redirect('transaction-success')

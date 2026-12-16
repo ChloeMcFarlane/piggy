@@ -15,4 +15,5 @@ urlpatterns = [
 
     path("transaction/export", views.export, name='export'),
     path("transaction/import", views.import_data, name='import'),
+    path("transaction/import/confirm", views.confirm_import, name='confirm-import'),
 ]

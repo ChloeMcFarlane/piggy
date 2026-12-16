@@ -82,15 +82,13 @@
             </div>
             
             <div class="details">
-                <h3 class="category">{{ transaction.category }}</h3>
-                <p class="meta">{{ transaction.type|title }} · {{ transaction.date|date:"M j, Y · g:i A" }}</p>
+                <h3 class="category">{{ transaction.title|default:transaction.category }}</h3>
+                <p class="meta">{{ transaction.category }} · {{ transaction.type|title }} · {{ transaction.date|date:"M j, Y · g:i A" }}</p>
             </div>
 
             <div class="amount">
                 {% if transaction.type == "income" %}+{% else %}−{% endif %}${{ transaction.amount|floatformat:2|intcomma }}
             </div>
-
-            <!-- INCLUDE LOGIN FUNCTION?? -->
 
             <div class="edit-wrapper">
                 <!-- EDIT: hx-select pulls ONLY the form out of the full update page, so the navbar isn't nested -->

@@ -25,17 +25,13 @@ class Category(models.Model):
         return self.name
 
 class Transaction(models.Model):
-    # transaction can be either an INCOME or EXPENSE
-    # has A CATEGORY (fx)
-    # is tied to a user (FK)
-    # has a DATE
-
     TRANSACTION_TYPE_CHOICES = (
         ('income', 'Income'),
         ('expense', 'Expense'),
     )
     
     type = models.CharField(max_length=7, choices=TRANSACTION_TYPE_CHOICES)
+    title = models.CharField(max_length=255, blank=True, default='')
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
@@ -44,7 +40,8 @@ class Transaction(models.Model):
     objects = TransactionQuerySet.as_manager()
 
     def __str__(self):
-        return f"{self.type} of {self.amount} on {self.date} by {self.user}"
+        label = self.title or self.category
+        return f"{label} ({self.type} of {self.amount}) on {self.date}"
 
     class Meta:
         ordering = ['-date']

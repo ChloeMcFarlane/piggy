@@ -1,0 +1,67 @@
+{% load static %}
+
+<div id="create-form" class="create-wrapper form-wrapper">
+    <h1 class="header">Review Transactions ({{ rows|length }})</h1>
+    {% if extra_note %}
+        <p style="margin-bottom: 1rem;">{{ extra_note }}</p>
+    {% endif %}
+
+    <form method="post"
+          action="{% url 'confirm-import' %}"
+          hx-post="{% url 'confirm-import' %}"
+          hx-target="#transaction-block"
+          hx-swap="innerHTML">
+        {% csrf_token %}
+
+        <div style="overflow-x: auto; margin-bottom: 1rem;">
+            <table class="table w-full">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Title</th>
+                        <th>Type</th>
+                        <th>Tag / Category</th>
+                        <th>Amount</th>
+                        <th>Skip</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <td>{{ row.date }}</td>
+                        <td>
+                            <input type="text"
+                                   name="title_{{ forloop.counter0 }}"
+                                   value="{{ row.title }}"
+                                   class="input"
+                                   placeholder="Transaction title">
+                        </td>
+                        <td>
+                            <select name="type_{{ forloop.counter0 }}" class="select">
+                                <option value="expense" {% if row.type == 'expense' %}selected{% endif %}>Expense</option>
+                                <option value="income" {% if row.type == 'income' %}selected{% endif %}>Income</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select name="category_{{ forloop.counter0 }}" class="select">
+                                {% for cat in categories %}
+                                    <option value="{{ cat.name }}" {% if cat.name == row.category %}selected{% endif %}>
+                                        {{ cat.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>${{ row.amount }}</td>
+                        <td>
+                            <input type="checkbox" name="skip_{{ forloop.counter0 }}">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button class="filter-btn" type="submit">Confirm &amp; Import</button>
+        <a href="{% url 'transactions-list' %}" class="filter-btn">Cancel</a>
+    </form>
+</div>

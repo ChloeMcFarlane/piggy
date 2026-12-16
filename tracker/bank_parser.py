@@ -3,13 +3,6 @@ Turn a bank's exported CSV into clean transaction rows.
 
 Pure Python on purpose (no Django imports) so it can be tested on its own.
 views.import_bank() turns the rows into Transaction objects.
-
-The steps, in order:
-  1. decode the bytes and work out the delimiter
-  2. find the header row (some banks put summary lines above it)
-  3. work out which column is the date / description / amount (or debit+credit)
-  4. work out the date format by testing it against EVERY row
-  5. loop over the rows: parse date + amount, decide income/expense, guess a category
 """
 import csv
 import io
@@ -28,20 +21,25 @@ DESCRIPTION_COLUMNS = ['description', 'transaction description', 'details',
 AMOUNT_COLUMNS = ['amount', 'transaction amount', 'amt']
 DEBIT_COLUMNS = ['debit', 'debits', 'withdrawal', 'withdrawals', 'money out', 'paid out']
 CREDIT_COLUMNS = ['credit', 'credits', 'deposit', 'deposits', 'money in', 'paid in']
+TYPE_COLUMNS = ['type', 'transaction type', 'trans type', 'debit/credit', 'dr/cr']
 BANK_CATEGORY_COLUMNS = ['category']
 
-# tried in order; the first one that fits EVERY date in the file wins (US order first)
+EXPENSE_TYPE_KEYWORDS = {
+    'debit', 'dr', 'sale', 'purchase', 'withdrawal', 'fee', 'charge', 'payment', 'out', 'expense'
+}
+INCOME_TYPE_KEYWORDS = {
+    'credit', 'cr', 'deposit', 'refund', 'return', 'payroll', 'direct deposit', 'in', 'income'
+}
+
 DATE_FORMATS = [
     '%Y-%m-%d', '%Y-%m-%d %H:%M:%S', '%m/%d/%Y', '%m/%d/%y', '%m-%d-%Y',
     '%d/%m/%Y', '%d/%m/%y', '%d-%m-%Y', '%Y/%m/%d',
     '%d %b %Y', '%d-%b-%Y', '%d-%b-%y', '%b %d, %Y', '%B %d, %Y',
 ]
-# month-first formats and their day-first twins, used to warn about 03/04/2026
 AMBIGUOUS_TWINS = {'%m/%d/%Y': '%d/%m/%Y', '%m/%d/%y': '%d/%m/%y', '%m-%d-%Y': '%d-%m-%Y'}
 
 # ---------------------------------------------------------------------------
-# 2. Category guessing. Names must match your Category names (case-insensitive).
-#    Order matters: the first category with a matching keyword wins.
+# 2. Category guessing
 # ---------------------------------------------------------------------------
 CATEGORY_RULES = [
     ('Subscriptions', [
@@ -83,7 +81,6 @@ CATEGORY_RULES = [
         'stubhub', 'eventbrite', 'steam', 'concert', 'bowling', 'museum']),
 ]
 
-# Some banks (Chase, Capital One) include their own category; used only if no keyword matched
 BANK_CATEGORY_HINTS = {
     'food & drink': 'Food', 'groceries': 'Food', 'dining': 'Food',
     'gas': 'Gas/Transportation', 'travel': 'Gas/Transportation',
@@ -94,8 +91,6 @@ BANK_CATEGORY_HINTS = {
     'merchandise': 'Other', 'shopping': 'Other',
 }
 
-# Card payments and transfers move money between YOUR accounts. Importing them
-# would count the same money twice, so they are skipped.
 TRANSFER_KEYWORDS = [
     'payment thank you', 'autopay', 'auto pay', 'online payment', 'mobile pymt',
     'credit card payment', 'online transfer', 'transfer to', 'transfer from', 'xfer',
@@ -104,7 +99,6 @@ TRANSFER_BANK_CATEGORIES = {'payment', 'payment/credit', 'transfer', 'payments a
 
 
 def _keyword_pattern(keywords):
-    """Short keywords must match a whole word (so 'rent' doesn't match 'current')."""
     parts = []
     for kw in keywords:
         piece = re.escape(kw)
@@ -118,34 +112,30 @@ _TRANSFER_RE = _keyword_pattern(TRANSFER_KEYWORDS)
 
 @dataclass
 class ParsedRow:
-    date: object          # datetime.date
-    amount: Decimal       # always positive
-    type: str             # 'income' or 'expense'
+    date: object
+    amount: Decimal
+    type: str
     description: str
-    category: str         # a category NAME; the view maps it to a Category object
+    category: str
 
 
 @dataclass
 class ParseResult:
     rows: list = field(default_factory=list)
-    skipped: int = 0      # rows with no usable date/amount (blank lines, balances, footers)
-    transfers: int = 0    # card payments / transfers deliberately left out
+    skipped: int = 0
+    transfers: int = 0
     warnings: list = field(default_factory=list)
     error: str = ''
 
 
-# ---------------------------------------------------------------------------
-# Small helpers
-# ---------------------------------------------------------------------------
 def decode_csv_bytes(raw):
     try:
         return raw.decode('utf-8-sig')
     except UnicodeDecodeError:
-        return raw.decode('cp1252', errors='replace')   # older Excel exports
+        return raw.decode('cp1252', errors='replace')
 
 
 def parse_amount(raw):
-    """'$1,234.50' -> 1234.50   '(12.00)' -> -12.00   '45.00-' -> -45.00   '' -> None"""
     s = str(raw or '').strip()
     if not s:
         return None
@@ -159,7 +149,7 @@ def parse_amount(raw):
         s = s[:-2]
     if s.strip().endswith('-'):
         negative, s = True, s.strip()[:-1]
-    s = re.sub(r'[^\d.\-+]', '', s)           # drop $, commas, spaces, other currency signs
+    s = re.sub(r'[^\d.\-+]', '', s)
     try:
         value = Decimal(s)
     except InvalidOperation:
@@ -202,7 +192,6 @@ def _read_rows(text):
 
 
 def _find_header(rows):
-    """Banks sometimes put summary lines above the real header, so look at the first 25 rows."""
     for i, row in enumerate(rows[:25]):
         headers = [_normalize(c) for c in row]
         cols = {
@@ -211,6 +200,7 @@ def _find_header(rows):
             'amount': _find_col(headers, AMOUNT_COLUMNS),
             'debit': _find_col(headers, DEBIT_COLUMNS),
             'credit': _find_col(headers, CREDIT_COLUMNS),
+            'type': _find_col(headers, TYPE_COLUMNS),
             'bank_category': _find_col(headers, BANK_CATEGORY_COLUMNS),
         }
         has_money = any(cols[k] is not None for k in ('amount', 'debit', 'credit'))
@@ -230,9 +220,6 @@ def _detect_date_format(date_strings):
     return best_fmt, best_count
 
 
-# ---------------------------------------------------------------------------
-# The main function
-# ---------------------------------------------------------------------------
 def parse_bank_csv(text, positive_is_expense=False, skip_transfers=True):
     result = ParseResult()
     rows = _read_rows(text)
@@ -250,7 +237,6 @@ def parse_bank_csv(text, positive_is_expense=False, skip_transfers=True):
         i = cols[key]
         return row[i].strip() if i is not None and i < len(row) else ''
 
-    # Work out the date format from ALL rows, so one odd row can't fool it.
     date_strings = [cell(r, 'date') for r in body if cell(r, 'date')]
     if not date_strings:
         result.error = "I found the header row but no dated transactions under it."
@@ -263,7 +249,16 @@ def parse_bank_csv(text, positive_is_expense=False, skip_transfers=True):
             "Every date has a day and month of 12 or less, so I can't tell MM/DD from DD/MM "
             "and assumed month first. Check a couple of dates.")
 
-    # The loop: one pass over the rows
+    # Auto-detect credit-card style CSVs where every single amount is positive
+    if cols['amount'] is not None and not positive_is_expense and cols['type'] is None:
+        parsed_vals = [parse_amount(cell(r, 'amount')) for r in body]
+        non_zero = [v for v in parsed_vals if v]
+        if non_zero and all(v > 0 for v in non_zero):
+            positive_is_expense = True
+            result.warnings.append(
+                "All amounts were positive, so charges were imported as expenses."
+            )
+
     for row in body:
         day = _try_date(cell(row, 'date'), fmt)
         if day is None:
@@ -272,15 +267,33 @@ def parse_bank_csv(text, positive_is_expense=False, skip_transfers=True):
 
         description = ' '.join(cell(row, 'description').split())[:255]
         bank_category = cell(row, 'bank_category')
+        raw_type = cell(row, 'type').lower()
+
+        if skip_transfers and (_TRANSFER_RE.search(description.lower())
+                               or bank_category.lower() in TRANSFER_BANK_CATEGORIES):
+            result.transfers += 1
+            continue
 
         if cols['amount'] is not None:
             value = parse_amount(cell(row, 'amount'))
-            if not value:                       # None (blank) or zero
+            if not value:
                 result.skipped += 1
                 continue
-            is_expense = (value > 0) if positive_is_expense else (value < 0)
+
+            # 1. Check explicit Type column first (e.g., "Debit", "Sale", "Credit")
+            if raw_type in EXPENSE_TYPE_KEYWORDS:
+                is_expense = True
+            elif raw_type in INCOME_TYPE_KEYWORDS:
+                is_expense = False
+            # 2. Check if bank's own category clearly indicates spending
+            elif bank_category.lower() in BANK_CATEGORY_HINTS:
+                is_expense = True
+            # 3. Fall back to sign (+/-)
+            else:
+                is_expense = (value > 0) if positive_is_expense else (value < 0)
+
             amount = abs(value)
-        else:                                    # separate Debit / Credit columns
+        else:
             debit = parse_amount(cell(row, 'debit'))
             credit = parse_amount(cell(row, 'credit'))
             if debit:
@@ -290,11 +303,6 @@ def parse_bank_csv(text, positive_is_expense=False, skip_transfers=True):
             else:
                 result.skipped += 1
                 continue
-
-        if skip_transfers and (_TRANSFER_RE.search(description.lower())
-                               or bank_category.lower() in TRANSFER_BANK_CATEGORIES):
-            result.transfers += 1
-            continue
 
         result.rows.append(ParsedRow(
             date=day,
