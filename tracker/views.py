@@ -137,6 +137,10 @@ def create_transaction(request):
             transaction.user = request.user
             transaction.save()
             request.session['success_message'] = "Transaction was added successfully!"
+            if request.htmx:
+                response = HttpResponse()
+                response['HX-Redirect'] = reverse('transaction-success')
+                return response
             return redirect('transaction-success')
     else:
         form = TransactionForm()
@@ -159,6 +163,10 @@ def update_transaction(request, pk):
         if form.is_valid():
             transaction = form.save()
             request.session['success_message'] = "Transaction was updated successfully!"
+            if request.htmx:
+                response = HttpResponse()
+                response['HX-Redirect'] = reverse('transaction-success')
+                return response
             return redirect('transaction-success')
         else:
             context = {
@@ -278,6 +286,10 @@ def import_data(request):
         if not result.has_errors() and not result.invalid_rows:
             resource.import_data(dataset, dry_run=False, user=request.user)
             request.session['success_message'] = f"{len(dataset)} transactions were imported successfully!{extra_note}"
+            if request.htmx:
+                response = HttpResponse()
+                response['HX-Redirect'] = reverse('transaction-success')
+                return response
             return redirect('transaction-success')
 
         errors = [
