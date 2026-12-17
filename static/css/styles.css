@@ -123,7 +123,6 @@ nav a:hover {
     background-color: var(--color-base-200);
     color: var(--color-primary);
 }
-
 /* ========================================================================
 BUTTON STYLING
  ========================================================================*/
@@ -202,6 +201,29 @@ BUTTON STYLING
     box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
 
 }
+
+/* ========================================================================
+SIGNUP STYLING
+ ========================================================================*/
+.sign-wrapper{
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: auto;
+    width: 100%;
+    max-width: 1200px;
+}
+
+.sign-link{
+    color: #0074e0
+}
+
+.sign-wrapper button{
+    width: 100%;
+    margin: auto;
+}
+
 
 /* ========================================================================
 HOME DISPLAY
